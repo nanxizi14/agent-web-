@@ -1,0 +1,12 @@
+[
+  { "question": "什么是 AI Agent？它和大语言模型有什么区别？", "relevant": ["agent_overview.md"] },
+  { "question": "一个典型的 Agent 通常由哪些核心组件构成？", "relevant": ["agent_overview.md"] },
+  { "question": "ReAct 框架的核心思想是什么？", "relevant": ["react_paper.pdf"] },
+  { "question": "ReAct 如何把推理（Thought）和行动（Action）结合起来？", "relevant": ["react_paper.pdf"] },
+  { "question": "什么是 Agent 的短期记忆和长期记忆？", "relevant": ["memory_planning.md"] },
+  { "question": "Agent 的规划常用哪些策略？", "relevant": ["memory_planning.md", "agent_overview.md"] },
+  { "question": "能否给出一个 ReAct Agent 的 Python 代码示例？", "relevant": ["react_agent_example.py"] },
+  { "question": "如何用 Python 实现一个带工具调用的 Agent 循环？", "relevant": ["react_agent_example.py"] },
+  { "question": "个人学习 Agent 最关键的三点是什么？", "relevant": ["my_notes.md"] },
+  { "question": "记忆机制为什么要区分短期和长期？", "relevant": ["memory_planning.md"] }
+]

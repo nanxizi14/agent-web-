@@ -1,0 +1,15 @@
+sentence-transformers
+langchain
+langchain-openai
+langchain-community
+langchain-chroma
+chromadb
+jieba
+rank_bm25
+pypdf
+openai
+tiktoken
+pyyaml
+streamlit
+ddgs            # Phase 6 联网兜底：DuckDuckGo 免 key 后端（可选；tavily/bing/serper 走 requests，无需额外包）
+requests        # Phase 6 联网兜底：tavily/bing/serper 后端用

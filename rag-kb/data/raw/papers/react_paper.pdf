@@ -1,0 +1,61 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1779 >>
+stream
+BT /F1 11 Tf 50 740 Td 14 TL
+(ReAct: Synergizing Reasoning and Acting in Language Models) Tj T*
+() Tj T*
+(ReAct: Synergizing Reasoning and Acting in Language Models \(excerpt\).) Tj T*
+() Tj T*
+(We propose ReAct, a simple yet effective method that synergizes reasoning and acting in large) Tj T*
+(language models. ReAct prompts the model to generate interleaved chains of verbalized reasoning) Tj T*
+(traces and task-specific actions.) Tj T*
+() Tj T*
+(While existing work couples reasoning \(Chain-of-Thought\) and acting separately, ReAct combines) Tj T*
+(them in a single loop: the model produces a Thought, then an Action, observes the result, and) Tj T*
+(repeats until it reaches an answer.) Tj T*
+() Tj T*
+(The key idea is that reasoning traces help the model induce, track, and update action plans,) Tj T*
+(while actions let the model interface with external sources such as knowledge bases or) Tj T*
+(environments to gather additional information.) Tj T*
+() Tj T*
+(Concretely, at each step the model outputs: Thought \(a natural language reasoning step\), Action) Tj T*
+(\(an operation to call, e.g. Search[query]\), and Observation \(the result returned by the) Tj T*
+(environment\). This Thought-Action-Observation loop forms a trajectory.) Tj T*
+() Tj T*
+(Experiments on question answering and embodied decision making show that ReAct outperforms) Tj T*
+(reasoning-only or acting-only baselines, and produces more interpretable and trustworthy) Tj T*
+(trajectories because the reasoning is explicit.) Tj T*
+() Tj T*
+(A limitation is that ReAct relies on the environment returning useful observations; when the) Tj T*
+(tool is noisy, the reasoning can drift. Future work includes learning policies that better) Tj T*
+(decide when to reason versus act.) Tj T*
+() Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2142
+%%EOF

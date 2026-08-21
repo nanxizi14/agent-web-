@@ -1,0 +1,8 @@
+# 密钥与本地运行产物（勿提交）
+.env
+.venv/
+__pycache__/
+data/chroma/
+models/
+logs/
+backups/

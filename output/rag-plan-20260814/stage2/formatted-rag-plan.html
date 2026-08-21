@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="docx-page-size" content="A4">
+  <title>个人 RAG 问答知识库执行方案（敲定版 V2.0）</title>
+  <style>
+  /* --- 页面模型：正文页脚居中页码 --- */
+  @page {
+    @bottom-center { content: counter(page); }
+  }
+
+  :root {
+    --fs-h1: var(--typography-fontSize-h1, 20pt);
+    --fs-h2: var(--typography-fontSize-h2, 11pt);
+    --fs-h3: var(--typography-fontSize-h3, 10pt);
+    --fs-body: var(--typography-fontSize-body, 9pt);
+    --fs-small: var(--typography-fontSize-small, 8pt);
+    --ff-heading: var(--typography-fontFamily-heading, "微软雅黑", "Microsoft YaHei", sans-serif);
+    --ff-body: var(--typography-fontFamily-body, "微软雅黑", "Microsoft YaHei", sans-serif);
+    --lh-body: var(--typography-lineHeight-body, 1.6);
+    --fw-bold: var(--typography-fontWeight-heading, 600);
+    --color-primary: var(--color-primary, #1565C0);
+    --color-text: var(--color-text, #212121);
+    --color-muted: var(--color-textSecondary, #616161);
+    --color-border: var(--color-divider, #E0E0E0);
+    --color-bg: var(--color-background, #FFFFFF);
+    --color-highlight: var(--color-surface, #F5F7FA);
+    --color-accent: var(--color-accent, #00897B);
+    --color-summary-bg: var(--color-surface, #F5F7FA);
+    --color-summary-border: var(--color-primary, #1565C0);
+    --summary-border-width: 4px;
+    --radius-card: 8px;
+    --shadow-card: 0 2px 8px rgba(0,0,0,0.08);
+    --spacing-paragraph: var(--spacing-paragraph, 0.75em);
+    --spacing-section: var(--spacing-sectionGap, 2.5em);
+    --spacing-block: 1em;
+    --margin-page: var(--layout-marginLeft, 2.5cm);
+    --spacing-cell-y: var(--spacing-paragraph, 0.5em);
+    --spacing-cell-x: var(--spacing-block, 0.8em);
+    --spacing-tight: var(--typography-lineHeight-compact, 0.3em);
+    --spacing-list: var(--spacing-section, 1.5em);
+    --spacing-list-2: var(--spacing-section, 1.6em);
+    --pad-callout: var(--spacing-block, 8px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text); background: var(--color-bg); }
+
+  /* Cover */
+  .report-cover {
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    min-height: 55vh; padding: var(--margin-page);
+    background: var(--color-highlight);
+  }
+  .cover-title { font-size: var(--fs-h1); font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-primary); margin-bottom: var(--spacing-cell-y); }
+  .cover-subtitle { font-size: var(--fs-h2); color: var(--color-muted); margin-bottom: var(--spacing-section); }
+  .cover-meta { font-size: var(--fs-small); color: var(--color-muted); }
+
+  /* TOC */
+  .doc-toc { padding: var(--spacing-block) var(--margin-page); background: var(--color-bg); border-bottom: 1px solid var(--color-border); }
+  .toc-title { font-weight: var(--fw-bold); font-family: var(--ff-heading); margin-bottom: var(--spacing-cell-y); }
+  .toc-list { padding-left: var(--spacing-list); }
+
+  /* Executive summary */
+  .executive-summary {
+    margin: var(--spacing-section) var(--margin-page);
+    padding: var(--spacing-section);
+    border-left: var(--summary-border-width) solid var(--color-summary-border);
+    background: var(--color-summary-bg);
+    border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  }
+  .summary-header { display: flex; align-items: center; gap: 1em; margin-bottom: var(--spacing-block); }
+  .summary-header h2 { font-size: var(--fs-h2); font-family: var(--ff-heading); }
+  .summary-badge { font-size: var(--fs-small); color: var(--color-muted); font-style: italic; }
+  .summary-highlights { display: flex; gap: var(--spacing-block); flex-wrap: wrap; margin-bottom: var(--spacing-block); }
+  .summary-body { font-size: var(--fs-body); }
+
+  /* Tables */
+  .table-base { width: 100%; border-collapse: collapse; margin-bottom: var(--spacing-block); }
+  .table-base th, .table-base td { border: 1px solid var(--color-border); padding: var(--spacing-cell-y) var(--spacing-cell-x); text-align: left; vertical-align: top; }
+  .table-base th { background: var(--color-highlight); font-family: var(--ff-heading); }
+
+  /* Main body */
+  .report-body { padding: var(--spacing-section) var(--margin-page); }
+  .report-body h2 { font-size: var(--fs-h2); font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-primary); margin-top: var(--spacing-section); margin-bottom: var(--spacing-paragraph); }
+  .report-body h3 { font-size: var(--fs-h3); font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-text); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+  .report-body p { margin-bottom: var(--spacing-paragraph); }
+  .report-body ul, .report-body ol { margin-bottom: var(--spacing-paragraph); padding-left: var(--spacing-list-2); }
+  .report-body li { margin-bottom: var(--spacing-tight); }
+
+  /* Callout (提示/注意) */
+  .callout {
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-summary-bg);
+    padding: var(--pad-callout);
+    margin-bottom: var(--spacing-paragraph);
+    font-size: var(--fs-body);
+  }
+  </style>
+</head>
+<body>
+  <section class="report-cover">
+    <h1 class="cover-title">个人 RAG 问答知识库执行方案</h1>
+    <p class="cover-subtitle">Agent 学习主题 · 敲定版 V2.0</p>
+    <div class="cover-meta">
+      <p>个人使用 · 2026-08-14 · 混合模式（本地 embedding + 向量库 / 云端 LLM）</p>
+    </div>
+  </section>
+
+  <nav class="doc-toc" aria-label="文档目录">
+    <p class="toc-title">目录</p>
+    <ol class="toc-list">
+      <li>一、技术栈（混合模式）</li>
+      <li>二、阶段计划（MVP 先行）</li>
+      <li>三、相对原方案的关键改进</li>
+      <li>四、验收标准</li>
+    </ol>
+  </nav>
+
+  <section class="executive-summary">
+    <div class="summary-header">
+      <h2>执行摘要</h2>
+      <span class="summary-badge">Executive Summary</span>
+    </div>
+    <div class="summary-highlights">
+      <div data-component="data-card" data-title="框架">
+        <span class="card-value">LangChain</span>
+      </div>
+      <div data-component="data-card" data-title="Embedding">
+        <span class="card-value">BGE-M3</span>
+      </div>
+      <div data-component="data-card" data-title="向量库">
+        <span class="card-value">Chroma</span>
+      </div>
+      <div data-component="data-card" data-title="重排">
+        <span class="card-value">bge-reranker-v2-m3</span>
+      </div>
+      <div data-component="data-card" data-title="生成 LLM">
+        <span class="card-value">DeepSeek</span>
+      </div>
+    </div>
+    <div class="summary-body">
+      <p>本方案为个人从 0 到 1 搭建一个辅助学习 AI Agent 知识的 RAG 问答知识库。采用混合运行模式：embedding 与向量库本地化以保证数据不出本机，生成答案调用云端 LLM。执行上以 MVP 最小闭环先行（5–10 篇文档跑通端到端），再扩展到四类知识源的全量管线，并通过离线检索评估与季度复评持续迭代。</p>
+    </div>
+  </section>
+
+  <main class="report-body">
+    <h2>一、技术栈（混合模式）</h2>
+    <table class="table-base">
+      <thead>
+        <tr><th>模块</th><th>选型</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>运行模式</td><td>本地 embedding + 本地向量库，云端 LLM</td><td>数据不出本机，生成走 API</td></tr>
+        <tr><td>框架</td><td>LangChain</td><td>用户指定</td></tr>
+        <tr><td>Embedding</td><td>BGE-M3（本地）</td><td>稠密+稀疏+多向量，中英文强；低配降级 bge-small</td></tr>
+        <tr><td>向量库</td><td>Chroma（本地持久化）</td><td>备选 Qdrant；不用 Milvus</td></tr>
+        <tr><td>重排</td><td>bge-reranker-v2-m3（本地）</td><td>备选 Cohere 云端</td></tr>
+        <tr><td>生成 LLM</td><td>DeepSeek（云端 API）</td><td>备选 GPT-4o / Claude</td></tr>
+      </tbody>
+    </table>
+
+    <h2>二、阶段计划（MVP 先行）</h2>
+    <p>整体分 6 个阶段推进：先用 5–10 篇文档跑通最小闭环验证检索质量，再扩展到四类知识源全量管线，最后做评估、交互与持续迭代。各阶段如下：</p>
+
+    <h3>Phase 0 技术栈锁定</h3>
+    <p>合并原文档散落的选型决策，开工前一次性定死技术栈（见上表），避免中途反复。</p>
+
+    <h3>Phase 1 MVP 最小闭环</h3>
+    <ul>
+      <li>取样 5–10 篇文档：官方文档 + 1 篇论文 PDF + 1 段代码 + 1 篇个人笔记。</li>
+      <li>链路：解析 → 分块（标题层级优先、代码块/表格保整、每块带元数据）→ 本地 embedding → Chroma → 混合检索（BM25 用 jieba 分词 + 向量）→ rerank → DeepSeek 生成 → CLI 问答。</li>
+      <li>评估：用 10 题做离线检索评估（Recall@k，不调 LLM），先验证检索质量。</li>
+    </ul>
+
+    <h3>Phase 2 全量 ingestion 管线</h3>
+    <ul>
+      <li>四类知识源统一：Agent 文档/博客、个人笔记(md)、论文 PDF（公式→LaTeX、图表→caption/截图检索）、代码仓库（代码块不切断）。</li>
+      <li>增量更新：文档级 hash 去重，只 embedding 新增/变更块，不全量重嵌。</li>
+      <li>默认启用父-子文档检索 + 元数据过滤前置 + Top-k 做 token 预算约束。</li>
+    </ul>
+
+    <h3>Phase 3 质量与评估</h3>
+    <p>离线检索评估先行，RAGAS 少量端到端，结构化记录失败案例。</p>
+
+    <h3>Phase 4 交互与运行</h3>
+    <p>CLI + 可选 Streamlit；结构化日志（query/命中/满意度）；定期备份向量库；Docker 可选。</p>
+
+    <h3>Phase 5 迭代</h3>
+    <p>1–2 周同步源、增量重建；季度全量评估。</p>
+
+    <h2>三、相对原方案的关键改进</h2>
+    <ol>
+      <li>加 MVP 思维，替代原 13 步瀑布流。</li>
+      <li>前置技术栈锁定步骤。</li>
+      <li>模型/库更新到 2026 主流（BGE-M3 / Chroma / bge-reranker-v2-m3）。</li>
+      <li>中文 BM25 需 jieba 分词。</li>
+      <li>父-子文档检索改默认 + 元数据过滤 + Top-k token 预算。</li>
+      <li>增量更新机制（文档级 hash 去重）。</li>
+      <li>离线检索评估先于 LLM 端到端。</li>
+      <li>多模态（图表 caption/截图）、成本限流兜底、可观测性补全。</li>
+    </ol>
+
+    <h2>四、验收标准</h2>
+    <table class="table-base">
+      <thead>
+        <tr><th>指标</th><th>目标</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>知识覆盖</td><td>覆盖 Agent 学习核心子领域 ≥ 80%</td></tr>
+        <tr><td>检索命中</td><td>Top-3 命中率 ≥ 80%</td></tr>
+        <tr><td>答案忠实度</td><td>≥ 85%</td></tr>
+        <tr><td>响应时延</td><td>平均 ≤ 5 秒</td></tr>
+        <tr><td>个人满足</td><td>解决个人 80% 以上学习疑问</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      &nbsp;&nbsp;注意：本方案为个人使用版，所有知识源优先采用官方文档与开源内容，不对外传播；本地向量库与原始数据需定期备份。
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+request_id: rag-plan-20260814
+entry_type: full_pipeline
+current_stage: 3
+stages:
+  stage_0:
+    status: completed
+    decision: full_pipeline
+    genre: business-report
+  stage_1:
+    status: completed
+    agent: doc-writer
+    expert_used: general-writer
+    route_tag: general_writing
+    critic_decision: null
+    output_path: stage1/final_draft.md
+  stage_2:
+    status: completed
+    agent: doc-formatter
+    route: html
+    html_sub: template
+    output_path: stage2/formatted-rag-plan.html
+    output_format: html
+    skills_invoked: [design-token, doc-typeset, html-review]
+    html_review_attempts: 1
+  stage_3:
+    status: completed
+    agent: doc-converter
+    executor: doc-converter
+    skill_used: [html-to-docx]
+    input_format: html
+    output_path: stage3/output.docx
+    docx_path: "E:/workbuddygongzuokongjian/4.日常办公/RAG知识库方案.docx"
+    present_files_opened: true
+    fallback: false
+    fallback_reason: null
+updated_at: "2026-08-14T11:26:00"
